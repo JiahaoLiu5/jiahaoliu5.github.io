@@ -3,7 +3,7 @@ title = "Jiahao Liu"
 description = "Jiahao Liu — Ph.D. student in Information Science at Cornell University. Human-computer interaction, behavioral research, and immersive technologies."
 url = "https://jiahaoliu5.github.io"
 favicon = "/favicon.svg"
-last_updated = "October 19, 2026"
+last_updated = "November 24, 2026"
 
 [author]
 name = "Jiahao Liu"
@@ -45,10 +45,10 @@ target = "research"
 href = "/research/"
 
 [[navigation]]
-title = "CV"
+title = "Projects"
 type = "page"
-target = "cv"
-href = "/cv/"
+target = "projects"
+href = "/projects/"
 
 [[navigation]]
 title = "Other"

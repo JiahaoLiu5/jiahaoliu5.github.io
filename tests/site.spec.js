@@ -248,12 +248,13 @@ test('research rows show consistent typography, image placeholders, and pending 
   await expect(cofirst.locator('.project-venue')).not.toContainText('Equal Contribution');
 });
 
-test('navigation reaches CV, service, and the full research page',async({page})=>{
+test('navigation reaches projects, service, and the full research page',async({page})=>{
   await page.goto('./');
   const nav=page.getByRole('navigation',{name:'Main navigation'});
-  await nav.getByRole('link',{name:'CV',exact:true}).click();
-  await expect(page.getByRole('heading',{level:1})).toHaveText('Curriculum Vitae');
-  await expect(page.getByText('Ph.D. Student, Information Science',{exact:true})).toBeVisible();
+  await expect(nav.getByRole('link',{name:'CV',exact:true})).toHaveCount(0);
+  await nav.getByRole('link',{name:'Projects',exact:true}).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Projects');
   await nav.getByRole('link',{name:'Other',exact:true}).click();
   await expect(page.getByRole('heading',{level:1})).toHaveText('Academic Service');
   await nav.getByRole('link',{name:'Research',exact:true}).click();
@@ -291,7 +292,7 @@ test('warm navigation bubble follows hover and focus and returns to the current 
   const nav=page.getByRole('navigation',{name:'Main navigation'});
   const home=nav.getByRole('link',{name:'Home',exact:true});
   const research=nav.getByRole('link',{name:'Research',exact:true});
-  const cv=nav.getByRole('link',{name:'CV',exact:true});
+  const projects=nav.getByRole('link',{name:'Projects',exact:true});
   await expect(home.locator('.navigation-bubble')).toHaveCSS('background-color','rgb(255, 247, 245)');
   await expect(home).toHaveCSS('color','rgb(51, 51, 51)');
   await research.hover();
@@ -299,11 +300,11 @@ test('warm navigation bubble follows hover and focus and returns to the current 
   await expect(home).toHaveAttribute('aria-current','page');
   await page.mouse.move(0,0);
   await expect(home.locator('.navigation-bubble')).toBeVisible();
-  await cv.focus();
-  await expect(cv.locator('.navigation-bubble')).toBeVisible();
+  await projects.focus();
+  await expect(projects.locator('.navigation-bubble')).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/cv\/$/);
-  await expect(cv).toHaveAttribute('aria-current','page');
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(projects).toHaveAttribute('aria-current','page');
 });
 
 test('reduced motion shows page content immediately and keeps navigation usable',async({page})=>{
@@ -422,5 +423,132 @@ for(const width of [320,390,768,1440]){
       }
     }
     if(width===1440)expect((await page.locator('.research-page').boundingBox()).width).toBeLessThanOrEqual(1100);
+  });
+}
+
+const projectPages = [
+  { slug: 'embodied-ai-agent', title: 'Embodied AI Agent', repo: 'https://github.com/JiahaoLiu5/embodied-ai-agent-vr' },
+  { slug: 'social-leading', title: 'Social Leading in Immersive VR', repo: 'https://github.com/JiahaoLiu5/social-leading-vr' },
+  { slug: 'social-leading-triads', title: 'Social Leading in Triadic Teams', repo: 'https://github.com/JiahaoLiu5/social-leading-triads' },
+];
+
+test('the CV page stays reachable from the profile', async ({page}) => {
+  await page.goto('./');
+  await page.getByRole('link',{name:'Curriculum vitae',exact:true}).click();
+  await expect(page).toHaveURL(/\/cv\/$/);
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Curriculum Vitae');
+  await expect(page.getByText('Ph.D. Student, Information Science',{exact:true})).toBeVisible();
+});
+
+test('project cards are square single links that open detail pages', async ({page}) => {
+  const errors=[];
+  const bad=[];
+  page.on('pageerror', e=>errors.push(e.message));
+  page.on('response', r=>{ if(r.status()>=400)bad.push(`${r.status()} ${r.url()}`); });
+  await page.emulateMedia({colorScheme:'light'});
+  await page.goto('./projects/');
+  const list=page.getByRole('region',{name:'Project list'});
+  await expect(list.getByRole('article')).toHaveCount(projectPages.length);
+  await expect(list.getByRole('heading')).toHaveText(projectPages.map(item=>item.title));
+  for (const item of projectPages) {
+    const link=list.getByRole('link',{name:item.title,exact:true});
+    const box=await link.locator('.theme-image').boundingBox();
+    expect(Math.abs(box.width-box.height)).toBeLessThan(1.5);
+    await page.mouse.move(0,0);
+    await expect(link.getByRole('heading')).toHaveCSS('color','rgb(17, 17, 17)');
+    await link.hover();
+    await expect(link.getByRole('heading')).toHaveCSS('color','rgb(217, 35, 43)');
+    await expect(link).toHaveAttribute('href',new RegExp(`/projects/${item.slug}/$`));
+  }
+  await list.getByRole('link',{name:projectPages[1].title,exact:true}).click();
+  await expect(page).toHaveURL(/\/projects\/social-leading\/$/);
+  expect(errors).toEqual([]);
+  expect(bad).toEqual([]);
+});
+
+test('project detail pages load directly, link their repository, and lead to the next project', async ({page}) => {
+  for (const [index,item] of projectPages.entries()) {
+    const response=await page.goto(`./projects/${item.slug}/`);
+    expect(response.ok()).toBe(true);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(item.title);
+    await expect(page.getByRole('link',{name:'Code on GitHub',exact:true})).toHaveAttribute('href',item.repo);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp(`/projects/${item.slug}/?$`));
+    await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Projects',exact:true})).toHaveAttribute('aria-current','page');
+    for (const heading of ['Overview','What I built','How it works','Design decisions','Try it and change it'])
+      await expect(page.getByRole('heading',{level:2,name:heading,exact:true})).toBeVisible();
+    await expect(page.locator('.portfolio-code')).toContainText('git clone');
+    await expect(page.locator('.portfolio-figure svg')).toBeVisible();
+    await expect(page.locator('a[href="#"], a[href=""]')).toHaveCount(0);
+    for (const rel of await page.locator('.portfolio-detail a[target="_blank"]').evaluateAll(links=>links.map(link=>link.rel)))
+      expect(rel).toContain('noopener');
+    const next=projectPages[(index+1)%projectPages.length];
+    await expect(page.locator('.portfolio-next')).toHaveAttribute('href',new RegExp(`/projects/${next.slug}/$`));
+  }
+  await page.getByRole('link',{name:'Back to projects',exact:true}).click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+});
+
+test('project figures respond to their controls', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./projects/social-leading/');
+  const ratio=page.getByRole('slider',{name:'Blend ratio'});
+  await expect(ratio).toHaveValue('30');
+  await ratio.fill('80');
+  await expect(page.locator('.figure-link text')).toHaveText('80%');
+  await page.goto('./projects/social-leading-triads/');
+  await expect(page.locator('.figure-link')).toHaveCount(1);
+  await page.getByRole('button',{name:'Ring',exact:true}).click();
+  await expect(page.locator('.figure-link')).toHaveCount(3);
+  await page.goto('./projects/embodied-ai-agent/');
+  await page.getByRole('slider',{name:'Time'}).fill('2');
+  await expect(page.locator('.legend-state')).toContainText('Recording');
+});
+
+test('project videos stay still for visitors who prefer reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./projects/');
+  const videos=page.locator('.portfolio-grid video');
+  await expect(videos).toHaveCount(projectPages.length);
+  await page.waitForTimeout(600);
+  for (const video of await videos.all()) {
+    expect(await video.evaluate(element=>element.paused)).toBe(true);
+    expect(await video.getAttribute('poster')).toBeTruthy();
+    await expect(video).toHaveAttribute('aria-label',/.+/);
+  }
+});
+
+test('project media files are served with the right types', async ({page,request}) => {
+  for (const item of projectPages) {
+    await page.goto(`./projects/${item.slug}/`);
+    const urls=await page.locator('.portfolio-detail video').evaluateAll(videos=>videos.flatMap(video=>[video.poster,...[...video.querySelectorAll('source')].map(source=>source.src)]));
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      const response=await request.get(url);
+      expect(response.ok(),url).toBe(true);
+      expect(response.headers()['content-type'],url).toMatch(/^(image|video)\//);
+    }
+  }
+});
+
+test('project pages can be read without JavaScript', async ({browser}) => {
+  const context=await browser.newContext({javaScriptEnabled:false,baseURL:test.info().project.use.baseURL});
+  const page=await context.newPage();
+  await page.goto('./projects/');
+  await expect(page.getByRole('heading',{level:2})).toHaveText(projectPages.map(item=>item.title));
+  await page.goto('./projects/embodied-ai-agent/');
+  await expect(page.getByRole('heading',{level:2,name:'Design decisions',exact:true})).toBeVisible();
+  await context.close();
+});
+
+for (const width of [320,390,768,1440]) {
+  test(`project pages fit a ${width}px viewport`, async ({page}) => {
+    await page.setViewportSize({width,height:900});
+    for (const path of ['./projects/',...projectPages.map(item=>`./projects/${item.slug}/`)]) {
+      await page.goto(path);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+    }
+    await page.goto('./projects/');
+    const columns=await page.locator('.portfolio-grid').evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length);
+    expect(columns).toBe(width>=768?3:1);
   });
 }

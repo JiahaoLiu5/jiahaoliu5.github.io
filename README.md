@@ -20,7 +20,7 @@ npm run build
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test
 ```
 
-`npm run preview -- --port 4173` serves the static `out/` artifact. Tests cover rendering, the six photo slots, research detail links, CV/service navigation, mobile menu, themes, unavailable storage, JavaScript-disabled rendering, keyboard navigation, and responsive layouts.
+`npm run preview -- --port 4173` serves the static `out/` artifact. Tests cover rendering, the six photo slots, research detail links, projects/service navigation, project pages and figures, mobile menu, themes, unavailable storage, JavaScript-disabled rendering, keyboard navigation, and responsive layouts.
 
 ## Content and publication
 

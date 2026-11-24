@@ -7,7 +7,9 @@
 | 姓名、身份、学校、院系、头像、邮箱、社交链接、导航和正式域名 | `content/config.toml` |
 | 首页问候语、三段自我介绍、三个研究主题 | `content/home.toml` |
 | 首页研究列表及完整 Research 页（搜索、状态、作者身份、示意图、资源） | `content/research.toml` |
-| CV 内容 | `content/cv.md` |
+| CV 内容（不在导航栏，入口在首页左侧资料栏） | `content/cv.md` |
+| Projects 列表与三个项目详情页 | `content/projects.toml` |
+| Projects 的动图、视频和封面 | `public/media/projects/项目名/` |
 | Academic Service 内容 | `content/service.md` |
 | 图片 | `public/images/` |
 | 全站配色、字体、首页布局 | `src/app/globals.css` |
@@ -28,7 +30,7 @@
 
 购买域名后，配置 GitHub Pages Custom domain 与注册商 DNS，将 `content/config.toml` 的 `site.url` 改为新域名，再发布即可。未购买域名前不写入 CNAME。
 
-页面入场沿用 PRISM 的淡入与 20px 上浮效果，Home、Research、CV、Other 及方向详情页均从上至下依次显示。`src/app/template.tsx` 在切页时重新挂载内容，使入场效果再次播放；动画样式在 `src/app/globals.css`。桌面导航使用独立的浅暖红色 `nav-bubble` 气泡（浅色模式为 `#fff7f5`），选中和悬停文字为接近黑色的深灰色，跟随悬停或键盘焦点弹性滑动，并回到当前页面；手机导航使用同色圆角背景。导航中的 Other 对应原 Service 内容，地址为 `/service/`。开启系统“减少动态效果”后，入场和导航滑动动画会关闭，问候语直接切换。
+页面入场沿用 PRISM 的淡入与 20px 上浮效果，Home、Research、Projects、Other 及方向详情页均从上至下依次显示。`src/app/template.tsx` 在切页时重新挂载内容，使入场效果再次播放；动画样式在 `src/app/globals.css`。桌面导航使用独立的浅暖红色 `nav-bubble` 气泡（浅色模式为 `#fff7f5`），选中和悬停文字为接近黑色的深灰色，跟随悬停或键盘焦点弹性滑动，并回到当前页面；手机导航使用同色圆角背景。导航中的 Other 对应原 Service 内容，地址为 `/service/`。开启系统“减少动态效果”后，入场和导航滑动动画会关闭，问候语直接切换。
 
 完整 Research 页通过 `layout = "research"` 使用 `src/components/research/ResearchProjects.tsx`，按 `date`（月 年）从新到旧排序，同月保留原始顺序。搜索支持标题、作者、会议信息、日期和摘要中的多个关键词，和四类筛选组合使用。`status` 为 `under-review` 或 `published`；`authorship` 为 `first`、`co-first` 或 `contributor`。First-Author Projects 包括共同一作，第二篇据已提供的共同贡献标注设为 `co-first`。
 
@@ -41,3 +43,9 @@
 最新批注：研究页简介为 `A collection of my research work, ordered by date.`；`project-01` 的作者姓名更新为 `Zhalae W. Daneshvari`、`Sarah J. Swee`，完整 Research 页保留这两处中间名首字母；首页使用 `home_authors` 指定省略首字母的名单。`project-06` 的显示信息为 `IJAM | International Journal of Applied Mechanics, Volume 15, Issue 10, Article 2350086`，`project-07` 增加 `IEEE` 前缀。新增 `project-08`，标题和五名作者按你提供的文字录入；发表信息按后续批注改为 `CHI Workshop Proposal | ACM CHI Conference on Human Factors in Computing Systems`，日期按补充回复设为 `10 2026`，因此自动排在完整页最前；状态为投稿中，说明沿用 `More details will be disclosed soon.`。该条设置 `featured = false`，首页保留现有五个精选项目；完整页共八项，搜索与筛选包含新增条目。原有项目的 ID 保持不变，已有锚点链接继续可用。
 
 首页作者显示可在项目中设置 `home_authors`；未设置时使用 `authors`。当前仅 `project-01` 的首页名单使用 `Zhalae Daneshvari` 和 `Sarah Swee`，完整 Research 页仍读取 `authors` 中的 `Zhalae W. Daneshvari` 和 `Sarah J. Swee`。首页的 `author_note` 显示在 `.research-venue` 中，紧跟会议信息；完整页仍将其放在作者名单之后。
+
+## Projects（2026-11-24）
+
+导航栏的 CV 已换成 Projects，地址为 `/projects/`；`/cv/` 页面保留，从首页资料栏进入，手机上也显示。每个项目是 `content/projects.toml` 里的一个 `[[items]]`：`slug` 决定网址 `/projects/slug/`，`thumbnail` 是列表页的方块图，`hero` 是详情页的横图。注意 TOML 的规则：`quickstart`、`credits`、`results_note` 等普通字段必须写在 `[items.thumbnail]`、`[[items.links]]` 这类子表**之前**，否则会被算进最后一个子表。
+
+更换动图：把文件放到 `public/media/projects/项目名/`，`src` 可以是图片、`.gif`、`.mp4` 或 `.webm`；动图和视频必须同时填写 `poster`（静态封面，供减少动态效果的访客使用）。方块图建议 896×896，横图 1280×720；推荐 `.webm` 加 `.mp4`（`fallback`），比 GIF 小很多。`figure` 可选 `blend`、`topology`、`conversation`，对应 `src/components/projects/` 下的三个交互图。页面不写被试数据和未发表结果。

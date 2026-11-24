@@ -77,3 +77,7 @@ Jiahao also supplied the middle initials for Zhalae W. Daneshvari and Sarah J. S
 The Research content container is capped at 1100px including 28px side padding, while the shared header and footer keep the global width. The desktop text column still reaches 700px, but dates now occupy a fixed 68px column with a 20px gap. This removes the previously stretched date column and narrows the whole research content area. The existing 740px container breakpoint and mobile 12px text-to-date gap are retained, with author and venue lines using the available width on narrow screens.
 
 Jiahao’s homepage-specific annotations omit the middle initials in `Zhalae Daneshvari` and `Sarah Swee` and place the equal-contribution note after the conference information below the author list. An optional `home_authors` field supplies the abbreviated homepage list; the canonical `authors` field and full Research page retain the initials. Only the homepage renderer changes the contribution note placement.
+
+## Projects
+
+The Projects index reuses the homepage theme-card anatomy (one link per card, square media, red title on hover). Detail pages use the same type scale, rules, and warm surface. Clips are rendered from the Unity projects published with them. Figures and numbers about studies come only from published work; the interactive figures are schematic. Project summaries follow Jiahao's instruction to keep unpublished results and participant data out.

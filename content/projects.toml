@@ -1,0 +1,372 @@
+title = "Projects"
+description = "XR and AI prototypes I design, build, and evaluate. Each one is open source and made to be changed."
+
+[[items]]
+slug = "embodied-ai-agent"
+title = "Embodied AI Agent"
+tagline = "A speech-to-speech LLM agent with a body you can talk to in VR. The model chooses its own gestures while it speaks, and its movement can be coupled with yours."
+summary = "Talk face to face with an LLM agent in VR. It listens, interrupts gracefully, and picks its own gestures through function calling."
+status = "Open-source prototype"
+keywords = ["Unity 6", "LLM agent", "Function calling", "Realtime voice", "Avatars", "Meta Quest"]
+figure = "conversation"
+overview = """
+Most voice assistants have no body, and most virtual characters follow a script. This prototype joins the two: a real-time speech model drives a person-like avatar that stands in front of you, takes turns, and moves with intent.
+
+The model receives a list of gestures as a tool. On every turn it returns speech and an ordered gesture sequence, and the system plays both in step with lip sync and blinking. A separate layer can mirror, blend, or redirect movement between you and the agent, so embodiment itself becomes a design variable.
+"""
+role = "I designed and built the system end to end: audio pipeline, agent tooling, animation, avatar rig, movement coupling, and session tools. It is a collaboration with Eyal Ofek, University of Birmingham."
+quickstart = """
+git clone https://github.com/JiahaoLiu5/embodied-ai-agent-vr.git
+# open in Unity 6000.4.4f1, then open
+# Assets/EmbodiedAgent/Demo/DesktopDemo.unity and press Play"""
+quickstart_note = "All gestures play on the desktop without a key or headset. A live conversation needs an OpenAI key, a microphone, and headphones, or a Quest 3."
+credits = """
+Built at the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, in collaboration with Eyal Ofek. The realtime client extends [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT).
+"""
+figure_caption = "One conversational turn. Drag the slider to see what the system is doing at each moment. Levels are illustrative; thresholds and timing are the system defaults."
+
+[items.thumbnail]
+src = "/media/projects/embodied-ai-agent/thumb.webm"
+fallback = "/media/projects/embodied-ai-agent/thumb.mp4"
+poster = "/media/projects/embodied-ai-agent/thumb-poster.webp"
+alt = "An embodied AI agent gesturing in a hexagonal virtual room"
+
+[items.hero]
+src = "/media/projects/embodied-ai-agent/hero.webm"
+fallback = "/media/projects/embodied-ai-agent/hero.mp4"
+poster = "/media/projects/embodied-ai-agent/hero-poster.webp"
+alt = "The agent speaking and gesturing beside its mirror image in the hexagonal room"
+caption = "Captured in Unity without a live session: gestures come from the agent's library, and mouth movement is simulated."
+
+[[items.links]]
+label = "Code on GitHub"
+url = "https://github.com/JiahaoLiu5/embodied-ai-agent-vr"
+kind = "code"
+[[items.links]]
+label = "Documentation"
+url = "https://github.com/JiahaoLiu5/embodied-ai-agent-vr/tree/main/docs"
+kind = "docs"
+
+[[items.facts]]
+label = "what it is"
+value = "Voice-to-voice embodied agent for VR and desktop"
+[[items.facts]]
+label = "ai"
+value = "OpenAI Realtime API, LLM function calling, on-device voice activity detection"
+[[items.facts]]
+label = "xr"
+value = "Unity 6, C#, OpenXR, URP, Animation Rigging, Meta Quest 3"
+[[items.facts]]
+label = "status"
+value = "Working prototype for human-AI interaction in VR"
+
+[[items.steps]]
+title = "Listen"
+text = "Adaptive voice activity detection follows the room's noise floor, keeps the first syllable, and ends a turn after 0.6 s of quiet."
+[[items.steps]]
+title = "Speak"
+text = "Audio streams to and from a speech-to-speech model over one WebSocket. Talking over the agent interrupts it."
+[[items.steps]]
+title = "Choose gestures"
+text = "On each turn the model calls one tool with an ordered list taken from 24 named gestures."
+[[items.steps]]
+title = "Perform"
+text = "A sequencer plays the gestures only while audio is active. Visemes drive face, teeth, and tongue."
+[[items.steps]]
+title = "Couple"
+text = "Head and hands pass through mirroring, smoothing, and blending, in either direction between user and agent."
+
+[[items.skills]]
+title = "AI engineering"
+points = ["Realtime client with streaming audio, tool calls, interruption, and session setup", "Energy-based VAD with noise tracking, hysteresis, pre-roll, and live diagnostics", "Prompt and tool design that turns meaning into body language"]
+[[items.skills]]
+title = "XR engineering"
+points = ["Two-body avatar rig that gives the agent the same head-and-hands interface as a user", "Full-body IK, lip sync on three meshes, blinking, and runtime avatar swapping", "Continuity-safe rotation blending and front-back mirroring of live movement"]
+[[items.skills]]
+title = "Design and research"
+points = ["Guided sessions with avatar choice, warm-up, and timers", "Motion recording, playback, and 50 Hz logs of tracked and rendered poses", "Session flow, boards, and logging that can be reused for other activities"]
+
+[[items.decisions]]
+question = "Who decides the gestures?"
+choice = "The language model, with one tool call per turn."
+why = "It already knows what it is about to say, so a nod or a counter-gesture lands on the right sentence without a separate classifier."
+[[items.decisions]]
+question = "Why two bodies for one agent?"
+choice = "A hidden performer and a visible IK body."
+why = "The hidden one plays the clips and is sampled as head and hands. The agent then moves through the same interface as a person, so coupling works both ways."
+[[items.decisions]]
+question = "When is your turn over?"
+choice = "Decided on the device, not in the cloud."
+why = "Every threshold is visible and tunable, which matters when people pause to think or the room is noisy."
+[[items.decisions]]
+question = "How do blended wrists avoid flipping?"
+choice = "Follow the arc closest to the last frame."
+why = "Plain spherical interpolation jumps when two wrists pass 180 degrees apart. Tracking continuity removes the jump."
+
+[[items.options]]
+name = "Persona, voice, model"
+values = "Prompt text, voice, model name, and endpoint fields"
+[[items.options]]
+name = "Turn taking"
+values = "Voice activity or push-to-talk, end silence, thresholds, interruption on or off"
+[[items.options]]
+name = "Gestures"
+values = "Add a clip, a name, and one line in the prompt; the tool list updates itself"
+[[items.options]]
+name = "Movement coupling"
+values = "Independent, agent follows user, user avatar follows agent, or a recorded source; ratio and smoothing"
+
+[[items]]
+slug = "social-leading"
+title = "Social Leading in Immersive VR"
+tagline = "A two-person social VR system in which one user's movement quietly shapes another user's avatar, in real time."
+summary = "Two people meet in VR. One person's hands partly drive the other person's avatar, live, through a tunable 30% blend."
+status = "Published · ACM CSCW Companion '25"
+keywords = ["Unity", "Social VR", "Avatars", "Nonverbal behavior", "Real-time", "User study"]
+figure = "blend"
+overview = """
+In social VR, the body other people see does not have to copy the body you move. Social Leading uses that freedom: the *leader* moves normally, and a share of their movement flows into the *follower's* avatar. Both feel in control, yet one quietly sets the pace.
+
+I built the full experience: networked avatars, the movement pipeline, in-VR activities, and an operator console. The released version turns the hidden constants into parameters, so designers and researchers can try their own couplings.
+"""
+role = "I led system design and development, study design, data collection, analysis, and writing. Zewuzi Meng built much of the session flow and task interface; Lydia Lin rigged avatars."
+quickstart = """
+git clone https://github.com/JiahaoLiu5/social-leading-vr.git
+# open in Unity 2022.3.15f1, then open
+# Assets/SocialLeading/Demo/DesktopDemo.unity and press Play"""
+quickstart_note = "The desktop demo needs no headset, network, or account. Two headsets and a free Normcore key run the networked version."
+results_note = "Pilot with 21 pairs and no unlinked control group. Negotiation, rapport, affect, and presence did not differ between roles. Source: [Liu, Meng, Lin, and Won, CSCW Companion '25](https://doi.org/10.1145/3715070.3749229)."
+credits = """
+Jiahao Liu, Zewuzi Meng, Lydia Lin, and Andrea Stevenson Won, [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University. Code contributions by Stella Dong. Supported by the National Science Foundation, grant 2212396.
+"""
+figure_caption = "The blend that runs in the system, live in your browser. At 30% the follower's own movement still dominates."
+
+[items.thumbnail]
+src = "/media/projects/social-leading/thumb.webm"
+fallback = "/media/projects/social-leading/thumb.mp4"
+poster = "/media/projects/social-leading/thumb-poster.webp"
+alt = "Two avatars face each other. The leader raises a hand and the follower's hand rises part of the way"
+
+[items.hero]
+src = "/media/projects/social-leading/hero.webm"
+fallback = "/media/projects/social-leading/hero.mp4"
+poster = "/media/projects/social-leading/hero-poster.webp"
+alt = "Leader and follower avatars in the virtual room; orange markers show the follower's tracked hands"
+caption = "Desktop demo from the repository. Orange markers show where the follower's hands really are; the avatar shows the blended result."
+
+[[items.links]]
+label = "Code on GitHub"
+url = "https://github.com/JiahaoLiu5/social-leading-vr"
+kind = "code"
+[[items.links]]
+label = "Paper (CSCW '25)"
+url = "https://doi.org/10.1145/3715070.3749229"
+kind = "paper"
+[[items.links]]
+label = "Documentation"
+url = "https://github.com/JiahaoLiu5/social-leading-vr/tree/main/docs"
+kind = "docs"
+
+[[items.facts]]
+label = "what it is"
+value = "Two-user social VR with real-time movement coupling"
+[[items.facts]]
+label = "xr"
+value = "Unity 2022.3, C#, OpenXR, XR Interaction Toolkit, Normcore, IK avatars"
+[[items.facts]]
+label = "evaluated"
+value = "Pilot study with 42 people in 21 pairs"
+[[items.facts]]
+label = "status"
+value = "Published at CSCW Companion '25; code open"
+
+[[items.steps]]
+title = "Track"
+text = "Headset and controllers drive each user's networked avatar, with voice, in that user's own coordinates."
+[[items.steps]]
+title = "Link"
+text = "The leader's head and hands are mapped into the follower's space and low-pass filtered over 0.2 s."
+[[items.steps]]
+title = "Blend"
+text = "Headings are aligned, then each hand mixes 70% own and 30% leader. Position can be coupled as well."
+[[items.steps]]
+title = "Embody"
+text = "Inverse kinematics moves the whole body, and the follower sees the room from the modulated head."
+[[items.steps]]
+title = "Direct and log"
+text = "An operator console advances the session; tracked and rendered poses are logged at 50 Hz."
+
+[[items.skills]]
+title = "XR engineering"
+points = ["Networked two-user VR with full-body IK avatars, voice, and a PC operator client", "Pose pipeline: partner mapping, filtering, heading alignment, blending, IK, camera", "Coupling designs saved as assets and editable while the scene runs"]
+[[items.skills]]
+title = "Interaction design"
+points = ["Voice-guided activities with boards, sliders, and scripted partner replies in VR", "Avatar choice and a standard viewing height for fair encounters", "Desktop demo that shows tracked and rendered hands side by side"]
+[[items.skills]]
+title = "Research"
+points = ["Randomised two-role lab study with behavioral, in-VR, and survey measures", "Transcript coding and linear mixed-effects models in R", "First-author publication at ACM CSCW Companion '25"]
+
+[[items.decisions]]
+question = "How strong should the link be?"
+choice = "30%."
+why = "The follower's own movement stays dominant, and no participant in the pilot reported noticing the transformation."
+[[items.decisions]]
+question = "Blend or add?"
+choice = "Blend hands, add position."
+why = "A blend always returns to your own pose. Adding keeps natural walking intact. Both modes ship for each channel."
+[[items.decisions]]
+question = "In whose coordinates?"
+choice = "Each person's head and heading."
+why = "Reaching forward stays reaching forward, whichever way the two people face."
+[[items.decisions]]
+question = "What did we drop?"
+choice = "Position coupling, in later versions."
+why = "Three of 21 followers reported more than slight simulator sickness, so comfort won. It remains available as an option."
+
+[[items.results]]
+value = "0 of 42"
+label = "people reported noticing the link"
+[[items.results]]
+value = "56.2%"
+label = "of debate time was used by leaders (p = .003)"
+[[items.results]]
+value = "3.55 vs 2.55"
+label = "ideas contributed by leaders vs followers (p < .001)"
+[[items.results]]
+value = "3.09 vs 3.54"
+label = "partner dominance as rated by leaders vs followers (p = .026)"
+
+[[items.options]]
+name = "Hands"
+values = "Off, blend, or superimpose; ratio 0 to 1; per axis; left, right, or both; mirrored"
+[[items.options]]
+name = "Position"
+values = "Off, superimpose, or blend, with a comfort limit"
+[[items.options]]
+name = "Direction"
+values = "Any avatar can follow any other by tag"
+[[items.options]]
+name = "Smoothing"
+values = "Time constant from 0 to 1 s"
+[[items.options]]
+name = "Session"
+values = "Your own steps, narration, boards, and scales"
+
+[[items]]
+slug = "social-leading-triads"
+title = "Social Leading in Triadic Teams"
+tagline = "Three people share one virtual room, and you decide who moves whom: one link, a broadcast, a chain, or a ring."
+summary = "A three-person social VR platform with programmable movement links, hand tracking, personal avatars, and touch panels."
+status = "Open-source platform · CHI '26 workshop"
+keywords = ["Unity", "Multi-user VR", "Hand tracking", "Avatars", "Group interaction", "Experiment platform"]
+figure = "topology"
+overview = """
+A pair has one relationship. A group of three has three, and they can differ. This platform extends Social Leading to teams: any avatar can follow any other, so linked and unlinked relationships live side by side in the same conversation.
+
+It is also a complete stage for group activities: camera-based hand tracking, 42 avatar choices, voice, a mirrored hexagonal room, touch questionnaires, and an operator view that keeps three headsets in step.
+"""
+role = "I led system design and development of the group version: movement links, avatar loading, face and camera rig, surveys, and logging. Zewuzi Meng built the session controller and room; Stella Dong and lab members contributed hand-tracking components."
+quickstart = """
+git clone https://github.com/JiahaoLiu5/social-leading-triads.git
+# open in Unity 2022.3.15f1, then open
+# Assets/SocialLeadingTriad/Demo/DesktopDemo.unity and press Play"""
+quickstart_note = "The desktop demo needs no headset, network, or account. Four headset and operator scenes run the networked version with a free Normcore key."
+credits = """
+Jiahao Liu with Zewuzi Meng, Stella Dong, and members of the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, directed by Andrea Stevenson Won. Framework paper: Liu, Sun, Liu, Lin, and Won, CHI '26 workshop on Social Augmentation through XR Technologies.
+"""
+figure_caption = "Pick a topology. In the Unity project it is one field per linked avatar."
+
+[items.thumbnail]
+src = "/media/projects/social-leading-triads/thumb.webm"
+fallback = "/media/projects/social-leading-triads/thumb.mp4"
+poster = "/media/projects/social-leading-triads/thumb-poster.webp"
+alt = "Three avatars stand in a triangle inside a hexagonal virtual room"
+
+[items.hero]
+src = "/media/projects/social-leading-triads/hero.webm"
+fallback = "/media/projects/social-leading-triads/hero.mp4"
+poster = "/media/projects/social-leading-triads/hero-poster.webp"
+alt = "Three avatars in the hexagonal room; one avatar's gesture is passed on to the others"
+caption = "Desktop demo from the repository, cycling through movement topologies. Orange markers show tracked hands."
+
+[[items.links]]
+label = "Code on GitHub"
+url = "https://github.com/JiahaoLiu5/social-leading-triads"
+kind = "code"
+[[items.links]]
+label = "Documentation"
+url = "https://github.com/JiahaoLiu5/social-leading-triads/tree/main/docs"
+kind = "docs"
+
+[[items.facts]]
+label = "what it is"
+value = "Three-user social VR platform with an operator client"
+[[items.facts]]
+label = "xr"
+value = "Unity 2022.3, C#, OpenXR, XR Hands, Normcore, glTF avatars, IK"
+[[items.facts]]
+label = "hardware"
+value = "Three Meta Quest 3 headsets, standalone, plus one PC"
+[[items.facts]]
+label = "status"
+value = "Framework presented at a CHI '26 workshop; code open"
+
+[[items.steps]]
+title = "Track"
+text = "XR Hands supplies head, wrists, and 25 joints per hand. No controllers needed."
+[[items.steps]]
+title = "Share"
+text = "Raw poses, fingers, and voice travel over the network. The link itself adds no traffic."
+[[items.steps]]
+title = "Link"
+text = "Each avatar names the avatar it follows. Those choices form the group's movement topology."
+[[items.steps]]
+title = "Embody"
+text = "One IK rig wears any of 42 avatars, with tracked fingers and a voice-driven mouth."
+[[items.steps]]
+title = "Direct"
+text = "The operator steps all headsets through the same stages, boards, and panels."
+
+[[items.skills]]
+title = "XR engineering"
+points = ["Three-client networking for body, fingers, and voice, plus an operator client", "Movement links resolved from raw poses on every client", "Runtime avatar swap onto one rig by bone-name retargeting"]
+[[items.skills]]
+title = "Interaction design"
+points = ["Controller-free: touch questionnaires pressed with tracked fingertips", "Equilateral layout in a hexagonal room with mirrors for self-view", "Desktop demo to compare topologies in seconds"]
+[[items.skills]]
+title = "Research tooling"
+points = ["Stage control, boards, and surveys kept in sync across headsets", "50 Hz movement log and gaze-angle log for every pair", "Reusable for other group activities by replacing text and audio"]
+
+[[items.decisions]]
+question = "Why a third person?"
+choice = "To hold an unlinked relationship in the same room."
+why = "Linked and unlinked members can then be compared within one group, from the inside."
+[[items.decisions]]
+question = "Send the result or the inputs?"
+choice = "Send raw poses and compute links locally."
+why = "No extra bandwidth or authority conflicts, at the cost of small timing differences between clients."
+[[items.decisions]]
+question = "Controllers or hands?"
+choice = "Hands."
+why = "Gestures stay natural, and people answer questionnaires by touch without learning buttons."
+[[items.decisions]]
+question = "Should position be coupled?"
+choice = "Off by default."
+why = "Earlier versions showed it can cause motion sickness, so groups start with gestures only."
+
+[[items.options]]
+name = "Topology"
+values = "One link, broadcast, chain, ring, or your own; one tag per avatar"
+[[items.options]]
+name = "Link"
+values = "Ratio, axes, left or right hand, mirrored, smoothing, position channel"
+[[items.options]]
+name = "Avatars"
+values = "42 included; add your own glTF avatar"
+[[items.options]]
+name = "Activities"
+values = "Steps, boards, narration, and touch scales"
+[[items.options]]
+name = "Data"
+values = "Movement, view angles, and survey answers as CSV"
+
