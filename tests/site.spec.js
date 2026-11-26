@@ -500,8 +500,8 @@ test('project figures respond to their controls', async ({page}) => {
   await page.getByRole('button',{name:'Ring',exact:true}).click();
   await expect(page.locator('.figure-link')).toHaveCount(3);
   await page.goto('./projects/embodied-ai-agent/');
-  await page.getByRole('slider',{name:'Time'}).fill('2');
-  await expect(page.locator('.legend-state')).toContainText('Recording');
+  await expect(page.locator('.portfolio-figure input, .portfolio-figure button')).toHaveCount(0);
+  await expect(page.locator('.legend-state')).toContainText('The agent speaks');
 });
 
 test('project videos stay still for visitors who prefer reduced motion', async ({page}) => {

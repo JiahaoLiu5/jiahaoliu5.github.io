@@ -4,7 +4,7 @@ description = "XR and AI prototypes I design, build, and evaluate. Each one is o
 [[items]]
 slug = "embodied-ai-agent"
 title = "Embodied AI Agent"
-tagline = "A speech-to-speech LLM agent with a body you can talk to in VR. The model chooses its own gestures while it speaks, and its movement can be coupled with yours."
+tagline = "A speech-to-speech LLM agent with a body you can talk to in VR. It chooses its own gestures while it speaks, and movement can flow between its body and yours."
 summary = "Talk face to face with an LLM agent in VR. It listens, interrupts gracefully, and picks its own gestures through function calling."
 status = "Open-source prototype"
 keywords = ["Unity 6", "LLM agent", "Function calling", "Realtime voice", "Avatars", "Meta Quest"]
@@ -12,18 +12,18 @@ figure = "conversation"
 overview = """
 Most voice assistants have no body, and most virtual characters follow a script. This prototype joins the two: a real-time speech model drives a person-like avatar that stands in front of you, takes turns, and moves with intent.
 
-The model receives a list of gestures as a tool. On every turn it returns speech and an ordered gesture sequence, and the system plays both in step with lip sync and blinking. A separate layer can mirror, blend, or redirect movement between you and the agent, so embodiment itself becomes a design variable.
+The model receives a list of gestures as a tool. On every turn it returns speech and an ordered gesture sequence, and the system plays both in step with lip sync and blinking. A second layer transforms movement: a share of yours can be laid over the agent, or a share of the agent's over you, so embodiment itself becomes a design variable.
 """
-role = "I designed and built the system end to end: audio pipeline, agent tooling, animation, avatar rig, movement coupling, and session tools. It is a collaboration with Eyal Ofek, University of Birmingham."
+role = "I designed and built the system end to end: audio pipeline, agent tooling, animation, avatar rig, movement transformation, and session tools. It is a collaboration with Eyal Ofek, University of Birmingham."
 quickstart = """
 git clone https://github.com/JiahaoLiu5/embodied-ai-agent-vr.git
 # open in Unity 6000.4.4f1, then open
-# Assets/EmbodiedAgent/Demo/DesktopDemo.unity and press Play"""
-quickstart_note = "All gestures play on the desktop without a key or headset. A live conversation needs an OpenAI key, a microphone, and headphones, or a Quest 3."
+# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
+quickstart_note = "One scene for everything. Choose your avatar, a movement mode, and free talk or a full session from inside VR or on the desktop. Avatars, gestures, and movement modes work without a key; a live conversation needs an OpenAI key and a microphone."
 credits = """
 Built at the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, in collaboration with Eyal Ofek. The realtime client extends [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT).
 """
-figure_caption = "One conversational turn. Drag the slider to see what the system is doing at each moment. Levels are illustrative; thresholds and timing are the system defaults."
+figure_caption = "One turn of a conversation. Levels are illustrative; thresholds and timing are the system defaults."
 
 [items.thumbnail]
 src = "/media/projects/embodied-ai-agent/thumb.webm"
@@ -71,17 +71,17 @@ title = "Choose gestures"
 text = "On each turn the model calls one tool with an ordered list taken from 24 named gestures."
 [[items.steps]]
 title = "Perform"
-text = "A sequencer plays the gestures only while audio is active. Visemes drive face, teeth, and tongue."
+text = "Several gestures combine in one reply and end with the voice. Lips, teeth, and tongue follow every sound."
 [[items.steps]]
-title = "Couple"
-text = "Head and hands pass through mirroring, smoothing, and blending, in either direction between user and agent."
+title = "Transform"
+text = "A second motion layer carries a share of one body's movement to the other: Leading, Mimicry, Independent, or Noise."
 
 [[items.skills]]
 title = "AI engineering"
 points = ["Realtime client with streaming audio, tool calls, interruption, and session setup", "Energy-based VAD with noise tracking, hysteresis, pre-roll, and live diagnostics", "Prompt and tool design that turns meaning into body language"]
 [[items.skills]]
 title = "XR engineering"
-points = ["Two-body avatar rig that gives the agent the same head-and-hands interface as a user", "Full-body IK, lip sync on three meshes, blinking, and runtime avatar swapping", "Continuity-safe rotation blending and front-back mirroring of live movement"]
+points = ["Movement transformation in both directions: a human layer on the agent, an agent layer on the human", "Full-body IK, lip sync on three meshes, blinking, and runtime avatar swapping", "Continuity-safe rotation blending and front-back mirroring of live movement"]
 [[items.skills]]
 title = "Design and research"
 points = ["Guided sessions with avatar choice, warm-up, and timers", "Motion recording, playback, and 50 Hz logs of tracked and rendered poses", "Session flow, boards, and logging that can be reused for other activities"]
@@ -91,9 +91,9 @@ question = "Who decides the gestures?"
 choice = "The language model, with one tool call per turn."
 why = "It already knows what it is about to say, so a nod or a counter-gesture lands on the right sentence without a separate classifier."
 [[items.decisions]]
-question = "Why two bodies for one agent?"
-choice = "A hidden performer and a visible IK body."
-why = "The hidden one plays the clips and is sampled as head and hands. The agent then moves through the same interface as a person, so coupling works both ways."
+question = "Can movement cross between human and machine?"
+choice = "Yes, as a layer on top of each body's own motion."
+why = "The agent can carry a share of your movement and your avatar a share of the agent's. Nobody's own movement is replaced."
 [[items.decisions]]
 question = "When is your turn over?"
 choice = "Decided on the device, not in the cloud."
@@ -104,6 +104,9 @@ choice = "Follow the arc closest to the last frame."
 why = "Plain spherical interpolation jumps when two wrists pass 180 degrees apart. Tracking continuity removes the jump."
 
 [[items.options]]
+name = "Inside VR"
+values = "Avatar, movement mode and strength, free talk or full session, topic, captions"
+[[items.options]]
 name = "Persona, voice, model"
 values = "Prompt text, voice, model name, and endpoint fields"
 [[items.options]]
@@ -113,9 +116,17 @@ values = "Voice activity or push-to-talk, end silence, thresholds, interruption 
 name = "Gestures"
 values = "Add a clip, a name, and one line in the prompt; the tool list updates itself"
 [[items.options]]
-name = "Movement coupling"
-values = "Independent, agent follows user, user avatar follows agent, or a recorded source; ratio and smoothing"
+name = "Movement transformation"
+values = "Independent, Leading, Mimicry, or Noise; strength and smoothing"
 
+[[items.gallery]]
+src = "/media/projects/embodied-ai-agent/all-in-one-menu.webp"
+alt = "A start panel in VR with four movement modes, Independent, Leading, Mimicry, and Noise, next to the agent and a figure that mirrors the user"
+caption = "All-in-One scene: avatar, movement transformation, and experience are chosen inside VR."
+[[items.gallery]]
+src = "/media/projects/embodied-ai-agent/all-in-one-modes.webp"
+alt = "Four views of the same moment: the user raises a hand while the agent stands still, rendered in each movement mode"
+caption = "The same pose in all four modes at 30 percent. Leading moves the user's avatar, Mimicry moves the agent."
 [[items]]
 slug = "social-leading"
 title = "Social Leading in Immersive VR"
@@ -133,8 +144,8 @@ role = "I led system design and development, study design, data collection, anal
 quickstart = """
 git clone https://github.com/JiahaoLiu5/social-leading-vr.git
 # open in Unity 2022.3.15f1, then open
-# Assets/SocialLeading/Demo/DesktopDemo.unity and press Play"""
-quickstart_note = "The desktop demo needs no headset, network, or account. Two headsets and a free Normcore key run the networked version."
+# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
+quickstart_note = "One scene for every role. Choose your avatar, role, and experience from inside VR or on the desktop. Alone, a simulated partner joins you, with no headset, network, or account. Two headsets and a free Normcore key let two people meet."
 results_note = "Pilot with 21 pairs and no unlinked control group. Negotiation, rapport, affect, and presence did not differ between roles. Source: [Liu, Meng, Lin, and Won, CSCW Companion '25](https://doi.org/10.1145/3715070.3749229)."
 credits = """
 Jiahao Liu, Zewuzi Meng, Lydia Lin, and Andrea Stevenson Won, [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University. Code contributions by Stella Dong. Supported by the National Science Foundation, grant 2212396.
@@ -237,6 +248,9 @@ value = "3.09 vs 3.54"
 label = "partner dominance as rated by leaders vs followers (p = .026)"
 
 [[items.options]]
+name = "Inside VR"
+values = "Avatar, role, free play or full session, automatic or operator-led, link settings"
+[[items.options]]
 name = "Hands"
 values = "Off, blend, or superimpose; ratio 0 to 1; per axis; left, right, or both; mirrored"
 [[items.options]]
@@ -252,6 +266,14 @@ values = "Time constant from 0 to 1 s"
 name = "Session"
 values = "Your own steps, narration, boards, and scales"
 
+[[items.gallery]]
+src = "/media/projects/social-leading/all-in-one-menu.webp"
+alt = "A start panel in VR with five avatars to choose from, and the chosen avatar standing in the room"
+caption = "All-in-One scene: one app for both people. Avatar, role, and experience are chosen inside VR, and everyone sees the same avatar."
+[[items.gallery]]
+src = "/media/projects/social-leading/all-in-one-link.webp"
+alt = "A movement link panel with hands set to blend at 0.3 and smoothing 0.2 seconds, in front of the partner's avatar"
+caption = "Free play: the movement link is changed live for both people in the room."
 [[items]]
 slug = "social-leading-triads"
 title = "Social Leading in Triadic Teams"
@@ -269,8 +291,8 @@ role = "I led system design and development of the group version: movement links
 quickstart = """
 git clone https://github.com/JiahaoLiu5/social-leading-triads.git
 # open in Unity 2022.3.15f1, then open
-# Assets/SocialLeadingTriad/Demo/DesktopDemo.unity and press Play"""
-quickstart_note = "The desktop demo needs no headset, network, or account. Four headset and operator scenes run the networked version with a free Normcore key."
+# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
+quickstart_note = "One scene for every seat. Choose your avatar, role, and experience from inside VR or on the desktop. Alone, two simulated partners join you, with no headset, network, or account. Three headsets and a free Normcore key let a team meet, with or without an operator."
 credits = """
 Jiahao Liu with Zewuzi Meng, Stella Dong, and members of the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, directed by Andrea Stevenson Won. Framework paper: Liu, Sun, Liu, Lin, and Won, CHI '26 workshop on Social Augmentation through XR Technologies.
 """
@@ -355,6 +377,9 @@ choice = "Off by default."
 why = "Earlier versions showed it can cause motion sickness, so groups start with gestures only."
 
 [[items.options]]
+name = "Inside VR"
+values = "Avatar, role, free play or full session, automatic or operator-led, topology"
+[[items.options]]
 name = "Topology"
 values = "One link, broadcast, chain, ring, or your own; one tag per avatar"
 [[items.options]]
@@ -370,3 +395,11 @@ values = "Steps, boards, narration, and touch scales"
 name = "Data"
 values = "Movement, view angles, and survey answers as CSV"
 
+[[items.gallery]]
+src = "/media/projects/social-leading-triads/all-in-one-menu.webp"
+alt = "A start panel in VR with a page of avatars to choose from, and a figure wearing the chosen avatar"
+caption = "All-in-One scene: one app for every seat. Avatar, role, and experience are chosen inside VR, and everyone sees the same avatar."
+[[items.gallery]]
+src = "/media/projects/social-leading-triads/all-in-one-link.webp"
+alt = "A movement link panel with the topologies one link, broadcast, chain, and ring, beside two simulated partners in the hexagonal room"
+caption = "Free play: pick a topology and the link settings, live for everyone. Alone, two simulated partners join you."
