@@ -3,10 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, Github } from 'lucide-react';
-import BlendFigure from '@/components/projects/BlendFigure';
-import ConversationFigure from '@/components/projects/ConversationFigure';
 import ProjectMedia from '@/components/projects/ProjectMedia';
-import TopologyFigure from '@/components/projects/TopologyFigure';
 import { getProject, getProjects } from '@/lib/projects';
 import { assetPath } from '@/lib/paths';
 import type { ProjectLink } from '@/types/project';
@@ -46,13 +43,21 @@ const externalLinks = {
   a: (props: React.ComponentProps<'a'>) => <a href={props.href} target="_blank" rel="noopener noreferrer">{props.children}</a>,
 };
 
+/** Links to pages of this site stay in the tab and get the base path; other links open in a new tab. */
+const siteLinks = {
+  a: (props: React.ComponentProps<'a'>) => props.href?.startsWith('/')
+    ? <Link href={props.href}>{props.children}</Link>
+    : externalLinks.a(props),
+};
+
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
-  const { items } = getProjects();
+  const { items, research_note: researchNote } = getProjects();
   const index = items.findIndex((item) => item.slug === slug);
   const next = items[(index + 1) % items.length];
+  const venues = project.publications ?? [];
 
   return (
     <article className="portfolio-detail">
@@ -66,6 +71,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <div className="portfolio-buttons" aria-label="Project links">
           {project.links.map((link, position) => <ProjectButton key={link.label} link={link} primary={position === 0} />)}
         </div>
+        {(researchNote || venues.length > 0) && <aside className="portfolio-research" aria-label="Research context">
+          {researchNote && <div className="portfolio-research-note"><ReactMarkdown components={siteLinks}>{researchNote}</ReactMarkdown></div>}
+          {venues.length > 0 && <div className="portfolio-venues">
+            <h2>Related publications</h2>
+            <ul>{venues.map((venue) => <li key={venue}>{venue}</li>)}</ul>
+          </div>}
+        </aside>}
       </header>
       {project.hero && <figure className="portfolio-hero page-enter enter-step-2">
         <div className="portfolio-hero-frame"><ProjectMedia media={project.hero} sizes="(max-width: 1000px) calc(100vw - 44px), 944px" priority controls /></div>
@@ -93,12 +105,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <ol className="portfolio-steps">
           {project.steps.map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}
         </ol>
-        {project.figure && <figure className="portfolio-interactive">
-          {project.figure === 'blend' && <BlendFigure />}
-          {project.figure === 'topology' && <TopologyFigure />}
-          {project.figure === 'conversation' && <ConversationFigure />}
-          {project.figure_caption && <figcaption>{project.figure_caption}</figcaption>}
-        </figure>}
       </section>
       <section className="portfolio-section" aria-labelledby="decisions-title">
         <h2 id="decisions-title">Design decisions</h2>
@@ -109,13 +115,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>)}
         </div>
       </section>
-      {project.results && <section className="portfolio-section" aria-labelledby="results-title">
-        <h2 id="results-title">What we learned</h2>
-        <dl className="portfolio-results">
-          {project.results.map((result) => <div key={result.label}><dt>{result.value}</dt><dd>{result.label}</dd></div>)}
-        </dl>
-        {project.results_note && <div className="portfolio-note"><ReactMarkdown components={externalLinks}>{project.results_note}</ReactMarkdown></div>}
-      </section>}
       {project.gallery && <section className="portfolio-section" aria-labelledby="gallery-title">
         <h2 id="gallery-title">In the system</h2>
         <div className="portfolio-gallery">

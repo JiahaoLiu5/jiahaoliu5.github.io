@@ -427,9 +427,9 @@ for(const width of [320,390,768,1440]){
 }
 
 const projectPages = [
-  { slug: 'embodied-ai-agent', title: 'Embodied AI Agent', repo: 'https://github.com/JiahaoLiu5/embodied-ai-agent-vr' },
-  { slug: 'social-leading', title: 'Social Leading in Immersive VR', repo: 'https://github.com/JiahaoLiu5/social-leading-vr' },
-  { slug: 'social-leading-triads', title: 'Social Leading in Triadic Teams', repo: 'https://github.com/JiahaoLiu5/social-leading-triads' },
+  { slug: 'embodied-ai-agent', title: 'Embodied AI Agent', repo: 'https://github.com/JiahaoLiu5/embodied-ai-agent-vr', venues: ['Manuscript in preparation'] },
+  { slug: 'social-leading', title: 'Social Leading in Immersive VR', repo: 'https://github.com/JiahaoLiu5/social-leading-vr', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
+  { slug: 'social-leading-triads', title: 'Social Leading in Triadic Teams', repo: 'https://github.com/JiahaoLiu5/social-leading-triads', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
 ];
 
 test('the CV page stays reachable from the profile', async ({page}) => {
@@ -477,7 +477,8 @@ test('project detail pages load directly, link their repository, and lead to the
     for (const heading of ['Overview','What I built','How it works','Design decisions','Try it and change it'])
       await expect(page.getByRole('heading',{level:2,name:heading,exact:true})).toBeVisible();
     await expect(page.locator('.portfolio-code')).toContainText('git clone');
-    await expect(page.locator('.portfolio-figure svg')).toBeVisible();
+    await expect(page.locator('.portfolio-figure, .portfolio-results')).toHaveCount(0);
+    await expect(page.getByRole('heading',{name:'What we learned'})).toHaveCount(0);
     await expect(page.locator('a[href="#"], a[href=""]')).toHaveCount(0);
     for (const rel of await page.locator('.portfolio-detail a[target="_blank"]').evaluateAll(links=>links.map(link=>link.rel)))
       expect(rel).toContain('noopener');
@@ -488,20 +489,24 @@ test('project detail pages load directly, link their repository, and lead to the
   await expect(page).toHaveURL(/\/projects\/$/);
 });
 
-test('project figures respond to their controls', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('./projects/social-leading/');
-  const ratio=page.getByRole('slider',{name:'Blend ratio'});
-  await expect(ratio).toHaveValue('30');
-  await ratio.fill('80');
-  await expect(page.locator('.figure-link text')).toHaveText('80%');
-  await page.goto('./projects/social-leading-triads/');
-  await expect(page.locator('.figure-link')).toHaveCount(1);
-  await page.getByRole('button',{name:'Ring',exact:true}).click();
-  await expect(page.locator('.figure-link')).toHaveCount(3);
-  await page.goto('./projects/embodied-ai-agent/');
-  await expect(page.locator('.portfolio-figure input, .portfolio-figure button')).toHaveCount(0);
-  await expect(page.locator('.legend-state')).toContainText('The agent speaks');
+test('project pages say what the system was built for and name the related publications', async ({page}) => {
+  for (const item of projectPages) {
+    await page.goto(`./projects/${item.slug}/`);
+    const research=page.getByRole('complementary',{name:'Research context'});
+    await expect(research).toBeVisible();
+    await expect(research).toContainText('built this system for specific research');
+    await expect(research.getByRole('heading',{name:'Related publications',exact:true})).toBeVisible();
+    await expect(research.getByRole('listitem')).toHaveText(item.venues);
+    const link=research.getByRole('link',{name:'publications',exact:true});
+    await expect(link).toHaveAttribute('href',/\/research\/$/);
+    await expect(link).not.toHaveAttribute('target','_blank');
+    const header=await page.locator('.portfolio-header').boundingBox();
+    const box=await research.boundingBox();
+    expect(box.y).toBeGreaterThan(header.y);
+    expect(box.y+box.height).toBeLessThanOrEqual(header.y+header.height+1);
+  }
+  await page.getByRole('complementary',{name:'Research context'}).getByRole('link',{name:'publications',exact:true}).click();
+  await expect(page).toHaveURL(/\/research\/$/);
 });
 
 test('project videos stay still for visitors who prefer reduced motion', async ({page}) => {

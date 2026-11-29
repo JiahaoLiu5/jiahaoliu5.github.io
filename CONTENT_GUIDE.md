@@ -46,6 +46,6 @@
 
 ## Projects（2026-11-24）
 
-导航栏的 CV 已换成 Projects，地址为 `/projects/`；`/cv/` 页面保留，从首页资料栏进入，手机上也显示。每个项目是 `content/projects.toml` 里的一个 `[[items]]`：`slug` 决定网址 `/projects/slug/`，`thumbnail` 是列表页的方块图，`hero` 是详情页的横图。注意 TOML 的规则：`quickstart`、`credits`、`results_note` 等普通字段必须写在 `[items.thumbnail]`、`[[items.links]]` 这类子表**之前**，否则会被算进最后一个子表。
+导航栏的 CV 已换成 Projects，地址为 `/projects/`；`/cv/` 页面保留，从首页资料栏进入，手机上也显示。每个项目是 `content/projects.toml` 里的一个 `[[items]]`：`slug` 决定网址 `/projects/slug/`，`thumbnail` 是列表页的方块图，`hero` 是详情页的横图。注意 TOML 的规则：`quickstart`、`credits`、`publications` 等普通字段必须写在 `[items.thumbnail]`、`[[items.links]]` 这类子表**之前**，否则会被算进最后一个子表。
 
-更换动图：把文件放到 `public/media/projects/项目名/`，`src` 可以是图片、`.gif`、`.mp4` 或 `.webm`；动图和视频必须同时填写 `poster`（静态封面，供减少动态效果的访客使用）。方块图建议 896×896，横图 1280×720；推荐 `.webm` 加 `.mp4`（`fallback`），比 GIF 小很多。`figure` 可选 `blend`、`topology`、`conversation`，对应 `src/components/projects/` 下的三个交互图。页面不写被试数据和未发表结果。
+更换动图：把文件放到 `public/media/projects/项目名/`，`src` 可以是图片、`.gif`、`.mp4` 或 `.webm`；动图和视频必须同时填写 `poster`（静态封面，供减少动态效果的访客使用）。方块图建议 896×896，横图 1280×720；推荐 `.webm` 加 `.mp4`（`fallback`），比 GIF 小很多。文件顶部的 `research_note` 显示在每个项目页标题下方，说明系统是为特定研究搭建的、本页只讲系统的技术层面；每个项目的 `publications` 列出相关论文的发表场合（venue），显示在这段说明里。项目页不写研究结果、被试数据和未发表结果，这些内容放在 Research 页和论文里。

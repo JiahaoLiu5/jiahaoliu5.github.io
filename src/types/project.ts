@@ -36,17 +36,10 @@ export interface ProjectDecision {
   why: string;
 }
 
-export interface ProjectResult {
-  value: string;
-  label: string;
-}
-
 export interface ProjectOption {
   name: string;
   values: string;
 }
-
-export type ProjectFigure = 'blend' | 'topology' | 'conversation';
 
 export interface ProjectItem {
   slug: string;
@@ -58,8 +51,8 @@ export interface ProjectItem {
   keywords: string[];
   thumbnail: ProjectMediaConfig;
   hero?: ProjectMediaConfig;
-  figure?: ProjectFigure;
-  figure_caption?: string;
+  /** Venues of the research the system was built for, shown near the start of the page. */
+  publications?: string[];
   overview: string;
   role: string;
   links: ProjectLink[];
@@ -67,8 +60,6 @@ export interface ProjectItem {
   steps: ProjectStep[];
   skills: ProjectSkillGroup[];
   decisions: ProjectDecision[];
-  results?: ProjectResult[];
-  results_note?: string;
   options?: ProjectOption[];
   quickstart?: string;
   quickstart_note?: string;
@@ -79,5 +70,7 @@ export interface ProjectItem {
 export interface ProjectsContent {
   title: string;
   description: string;
+  /** Markdown shown near the start of every project page: the system was built for research, the page is about the system. */
+  research_note?: string;
   items: ProjectItem[];
 }

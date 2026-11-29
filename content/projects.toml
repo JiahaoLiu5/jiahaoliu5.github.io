@@ -1,5 +1,6 @@
 title = "Projects"
 description = "XR and AI prototypes I design, build, and evaluate. Each one is open source and made to be changed."
+research_note = "We built this system for specific research. This page focuses on the system itself and its technical side, in XR, AI, and HCI. For the research, please see our [publications](/research/)."
 
 [[items]]
 slug = "embodied-ai-agent"
@@ -8,22 +9,24 @@ tagline = "A speech-to-speech LLM agent with a body you can talk to in VR. It ch
 summary = "Talk face to face with an LLM agent in VR. It listens, interrupts gracefully, and picks its own gestures through function calling."
 status = "Open-source prototype"
 keywords = ["Unity 6", "LLM agent", "Function calling", "Realtime voice", "Avatars", "Meta Quest"]
-figure = "conversation"
+publications = ["Manuscript in preparation"]
 overview = """
 Most voice assistants have no body, and most virtual characters follow a script. This prototype joins the two: a real-time speech model drives a person-like avatar that stands in front of you, takes turns, and moves with intent.
 
 The model receives a list of gestures as a tool. On every turn it returns speech and an ordered gesture sequence, and the system plays both in step with lip sync and blinking. A second layer transforms movement: a share of yours can be laid over the agent, or a share of the agent's over you, so embodiment itself becomes a design variable.
 """
-role = "I designed and built the system end to end: audio pipeline, agent tooling, animation, avatar rig, movement transformation, and session tools. It is a collaboration with Eyal Ofek, University of Birmingham."
+role = "I designed and built the system end to end: audio pipeline, agent tooling, animation, avatar rig, movement transformation, and session tools. I worked under the guidance of Andrea Stevenson Won, Cornell University, and Eyal Ofek, University of Birmingham."
 quickstart = """
 git clone https://github.com/JiahaoLiu5/embodied-ai-agent-vr.git
-# open in Unity 6000.4.4f1, then open
-# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
-quickstart_note = "One scene for everything. Choose your avatar, a movement mode, and free talk or a full session from inside VR or on the desktop. Avatars, gestures, and movement modes work without a key; a live conversation needs an OpenAI key and a microphone."
+# Unity 6000.4.4f1 with Android Build Support
+# Embodied Agent > All-in-One > Build for Quest (APK)
+adb install -r Builds/EmbodiedAgent-AllInOne.apk
+# start the app once, then add your own OpenAI key
+adb push openai_api_key.txt /sdcard/Android/data/com.jiahaoliu.embodiedaiagentvr.allinone/files/"""
+quickstart_note = "Made for a Meta Quest 3. Choose your avatar, a movement mode, and free talk or a full session inside VR. Avatars, gestures, and movement modes work without a key; a live conversation needs your own OpenAI key and a microphone. Over Link (Meta Horizon Link), or on a desktop without a headset, open `Assets/For Demo/Scenes/AllInOne.unity` in the Editor and press Play."
 credits = """
-Built at the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, in collaboration with Eyal Ofek. The realtime client extends [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT).
+Built at the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, under the guidance of Andrea Stevenson Won and Eyal Ofek (University of Birmingham). The realtime client extends [OpenAI-Realtime-API-for-Unity](https://github.com/mapluisch/OpenAI-Realtime-API-for-Unity) by Martin Pluisch (MIT).
 """
-figure_caption = "One turn of a conversation. Levels are illustrative; thresholds and timing are the system defaults."
 
 [items.thumbnail]
 src = "/media/projects/embodied-ai-agent/thumb.webm"
@@ -133,24 +136,25 @@ title = "Social Leading in Immersive VR"
 tagline = "A two-person social VR system in which one user's movement quietly shapes another user's avatar, in real time."
 summary = "Two people meet in VR. One person's hands partly drive the other person's avatar, live, through a tunable 30% blend."
 status = "Published · ACM CSCW Companion '25"
-keywords = ["Unity", "Social VR", "Avatars", "Nonverbal behavior", "Real-time", "User study"]
-figure = "blend"
+keywords = ["Unity", "Social VR", "Avatars", "Nonverbal behavior", "Real-time", "Networked VR"]
+publications = ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"]
 overview = """
-In social VR, the body other people see does not have to copy the body you move. Social Leading uses that freedom: the *leader* moves normally, and a share of their movement flows into the *follower's* avatar. Both feel in control, yet one quietly sets the pace.
+In social VR, the body other people see does not have to copy the body you move. Social Leading uses that freedom: the *leader* moves normally, and a share of their movement flows into the *follower's* avatar. Both move freely, yet one quietly sets the pace.
 
 I built the full experience: networked avatars, the movement pipeline, in-VR activities, and an operator console. The released version turns the hidden constants into parameters, so designers and researchers can try their own couplings.
 """
 role = "I led system design and development, study design, data collection, analysis, and writing. Zewuzi Meng built much of the session flow and task interface; Lydia Lin rigged avatars."
 quickstart = """
 git clone https://github.com/JiahaoLiu5/social-leading-vr.git
-# open in Unity 2022.3.15f1, then open
-# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
-quickstart_note = "One scene for every role. Choose your avatar, role, and experience from inside VR or on the desktop. Alone, a simulated partner joins you, with no headset, network, or account. Two headsets and a free Normcore key let two people meet."
-results_note = "Pilot with 21 pairs and no unlinked control group. Negotiation, rapport, affect, and presence did not differ between roles. Source: [Liu, Meng, Lin, and Won, CSCW Companion '25](https://doi.org/10.1145/3715070.3749229)."
+# Unity 2022.3.15f1 with Android Build Support
+# for rooms with others, paste your Normcore app key into
+# Assets/Normal/Resources/NormcoreAppSettings.asset (keep it out of git)
+# Social Leading > All-in-One > Build Android
+adb install -r Builds/AllInOne-Android/SocialLeadingVR-AllInOne.apk"""
+quickstart_note = "Made for Meta Quest headsets, one app for every role. Choose your avatar, role, and experience inside VR. Alone, a simulated partner joins you, with no network or account; two headsets and a free Normcore key let two people meet. A build made with your key contains it, so never publish that build. Over Link (Meta Horizon Link), or on a desktop without a headset, open `Assets/For Demo/Scenes/AllInOne.unity` in the Editor and press Play."
 credits = """
 Jiahao Liu, Zewuzi Meng, Lydia Lin, and Andrea Stevenson Won, [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University. Code contributions by Stella Dong. Supported by the National Science Foundation, grant 2212396.
 """
-figure_caption = "The blend that runs in the system, live in your browser. At 30% the follower's own movement still dominates."
 
 [items.thumbnail]
 src = "/media/projects/social-leading/thumb.webm"
@@ -185,8 +189,8 @@ value = "Two-user social VR with real-time movement coupling"
 label = "xr"
 value = "Unity 2022.3, C#, OpenXR, XR Interaction Toolkit, Normcore, IK avatars"
 [[items.facts]]
-label = "evaluated"
-value = "Pilot study with 42 people in 21 pairs"
+label = "hardware"
+value = "One Meta Quest per person, standalone, with Touch controllers"
 [[items.facts]]
 label = "status"
 value = "Published at CSCW Companion '25; code open"
@@ -214,13 +218,13 @@ points = ["Networked two-user VR with full-body IK avatars, voice, and a PC oper
 title = "Interaction design"
 points = ["Voice-guided activities with boards, sliders, and scripted partner replies in VR", "Avatar choice and a standard viewing height for fair encounters", "Desktop demo that shows tracked and rendered hands side by side"]
 [[items.skills]]
-title = "Research"
-points = ["Randomised two-role lab study with behavioral, in-VR, and survey measures", "Transcript coding and linear mixed-effects models in R", "First-author publication at ACM CSCW Companion '25"]
+title = "Research tooling"
+points = ["Guided sessions as data: narration, boards, shared activities, in-VR answers, and timers", "Automatic stepping, or an operator who steps the session", "Tracked and rendered poses logged at 50 Hz"]
 
 [[items.decisions]]
 question = "How strong should the link be?"
-choice = "30%."
-why = "The follower's own movement stays dominant, and no participant in the pilot reported noticing the transformation."
+choice = "30% by default."
+why = "The follower's own movement stays dominant. The share is a parameter from 0 to 1 and can be changed while the scene runs."
 [[items.decisions]]
 question = "Blend or add?"
 choice = "Blend hands, add position."
@@ -230,22 +234,9 @@ question = "In whose coordinates?"
 choice = "Each person's head and heading."
 why = "Reaching forward stays reaching forward, whichever way the two people face."
 [[items.decisions]]
-question = "What did we drop?"
-choice = "Position coupling, in later versions."
-why = "Three of 21 followers reported more than slight simulator sickness, so comfort won. It remains available as an option."
-
-[[items.results]]
-value = "0 of 42"
-label = "people reported noticing the link"
-[[items.results]]
-value = "56.2%"
-label = "of debate time was used by leaders (p = .003)"
-[[items.results]]
-value = "3.55 vs 2.55"
-label = "ideas contributed by leaders vs followers (p < .001)"
-[[items.results]]
-value = "3.09 vs 3.54"
-label = "partner dominance as rated by leaders vs followers (p = .026)"
+question = "Should position be coupled?"
+choice = "Optional, and limited in free play."
+why = "A view that moves without one's own step can cause simulator sickness, so free play starts with hands only and limits the position offset to 0.6 m. The full session and the single-role scenes can couple position without a limit."
 
 [[items.options]]
 name = "Inside VR"
@@ -255,7 +246,7 @@ name = "Hands"
 values = "Off, blend, or superimpose; ratio 0 to 1; per axis; left, right, or both; mirrored"
 [[items.options]]
 name = "Position"
-values = "Off, superimpose, or blend, with a comfort limit"
+values = "Off, superimpose, or blend; free play limits the offset to 0.6 m"
 [[items.options]]
 name = "Direction"
 values = "Any avatar can follow any other by tag"
@@ -281,7 +272,7 @@ tagline = "Three people share one virtual room, and you decide who moves whom: o
 summary = "A three-person social VR platform with programmable movement links, hand tracking, personal avatars, and touch panels."
 status = "Open-source platform · CHI '26 workshop"
 keywords = ["Unity", "Multi-user VR", "Hand tracking", "Avatars", "Group interaction", "Experiment platform"]
-figure = "topology"
+publications = ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"]
 overview = """
 A pair has one relationship. A group of three has three, and they can differ. This platform extends Social Leading to teams: any avatar can follow any other, so linked and unlinked relationships live side by side in the same conversation.
 
@@ -290,13 +281,15 @@ It is also a complete stage for group activities: camera-based hand tracking, 42
 role = "I led system design and development of the group version: movement links, avatar loading, face and camera rig, surveys, and logging. Zewuzi Meng built the session controller and room; Stella Dong and lab members contributed hand-tracking components."
 quickstart = """
 git clone https://github.com/JiahaoLiu5/social-leading-triads.git
-# open in Unity 2022.3.15f1, then open
-# Assets/For Demo/Scenes/AllInOne.unity and press Play"""
-quickstart_note = "One scene for every seat. Choose your avatar, role, and experience from inside VR or on the desktop. Alone, two simulated partners join you, with no headset, network, or account. Three headsets and a free Normcore key let a team meet, with or without an operator."
+# Unity 2022.3.15f1 with Android Build Support
+# for rooms with others, paste your Normcore app key into
+# Assets/Normal/Resources/NormcoreAppSettings.asset (keep it out of git)
+# Social Leading > All-in-One > Build Android APK
+adb install -r Builds/Android/TriadAllInOne.apk"""
+quickstart_note = "Made for Meta Quest headsets with hand tracking, one app for every seat. Choose your avatar, role, and experience inside VR. Alone, two simulated partners join you, with no network or account; three headsets and a free Normcore key let a team meet, with or without an operator. A build made with your key contains it, so never publish that build. Over Link (Meta Horizon Link), or on a desktop without a headset, open `Assets/For Demo/Scenes/AllInOne.unity` in the Editor and press Play."
 credits = """
 Jiahao Liu with Zewuzi Meng, Stella Dong, and members of the [Virtual Embodiment Lab](https://virtualembodimentlab.com/), Cornell University, directed by Andrea Stevenson Won. Framework paper: Liu, Sun, Liu, Lin, and Won, CHI '26 workshop on Social Augmentation through XR Technologies.
 """
-figure_caption = "Pick a topology. In the Unity project it is one field per linked avatar."
 
 [items.thumbnail]
 src = "/media/projects/social-leading-triads/thumb.webm"
@@ -374,7 +367,7 @@ why = "Gestures stay natural, and people answer questionnaires by touch without 
 [[items.decisions]]
 question = "Should position be coupled?"
 choice = "Off by default."
-why = "Earlier versions showed it can cause motion sickness, so groups start with gestures only."
+why = "A view that moves without one's own step can cause motion sickness, so groups start with gestures only."
 
 [[items.options]]
 name = "Inside VR"
