@@ -15,6 +15,8 @@ function checkMedia(slug: string, name: string, media?: ProjectMediaConfig) {
   if (mediaKind(media.src) !== 'image' && !media.poster) throw new Error(`Project ${slug}: ${name} is animated and needs a poster.`);
 }
 
+const linkKinds = ['code', 'docs', 'demo'];
+
 export function getProjects(): ProjectsContent {
   const content = getTomlContent<ProjectsContent>('projects.toml');
   if (!content?.items?.length) throw new Error('content/projects.toml is missing, empty, or not valid TOML.');
@@ -25,6 +27,8 @@ export function getProjects(): ProjectsContent {
     checkMedia(item.slug, 'thumbnail', item.thumbnail);
     checkMedia(item.slug, 'hero', item.hero);
     item.gallery?.forEach((media, index) => checkMedia(item.slug, `gallery ${index + 1}`, media));
+    for (const link of item.links ?? [])
+      if (!linkKinds.includes(link.kind)) throw new Error(`Project ${item.slug}: link "${link.label}" has kind "${link.kind}". Project buttons are code, docs, or demo; papers are listed on the Research page.`);
   }
   return content;
 }

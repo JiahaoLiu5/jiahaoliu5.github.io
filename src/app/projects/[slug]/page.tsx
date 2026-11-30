@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, Github } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Github } from 'lucide-react';
 import ProjectMedia from '@/components/projects/ProjectMedia';
 import { getProject, getProjects } from '@/lib/projects';
 import { assetPath } from '@/lib/paths';
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   };
 }
 
-const linkIcons = { code: Github, paper: FileText, docs: BookOpen, demo: ArrowUpRight };
+const linkIcons = { code: Github, docs: BookOpen, demo: ArrowUpRight };
 
 function ProjectButton({ link, primary }: { link: ProjectLink; primary: boolean }) {
   const Icon = linkIcons[link.kind];

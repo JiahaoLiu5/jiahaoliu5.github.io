@@ -12,7 +12,7 @@ export interface ProjectMediaConfig {
 export interface ProjectLink {
   label: string;
   url?: string;
-  kind: 'code' | 'paper' | 'docs' | 'demo';
+  kind: 'code' | 'docs' | 'demo';
 }
 
 export interface ProjectFact {

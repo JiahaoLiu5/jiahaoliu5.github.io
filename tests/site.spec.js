@@ -427,9 +427,9 @@ for(const width of [320,390,768,1440]){
 }
 
 const projectPages = [
-  { slug: 'embodied-ai-agent', title: 'Embodied AI Agent', repo: 'https://github.com/JiahaoLiu5/embodied-ai-agent-vr', venues: ['Manuscript in preparation'] },
-  { slug: 'social-leading', title: 'Social Leading in Immersive VR', repo: 'https://github.com/JiahaoLiu5/social-leading-vr', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
-  { slug: 'social-leading-triads', title: 'Social Leading in Triadic Teams', repo: 'https://github.com/JiahaoLiu5/social-leading-triads', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
+  { slug: 'embodied-ai-agent', title: 'Embodied AI Agent', status: 'Open-source system for research purposes', repo: 'https://github.com/JiahaoLiu5/embodied-ai-agent-vr', venues: ['Manuscript in preparation'] },
+  { slug: 'social-leading', title: 'Social Leading in Immersive VR', status: 'Open-source system for research purposes', repo: 'https://github.com/JiahaoLiu5/social-leading-vr', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
+  { slug: 'social-leading-triads', title: 'Social Leading in Triadic Teams', status: 'Open-source platform for research purposes', repo: 'https://github.com/JiahaoLiu5/social-leading-triads', venues: ["ACM CSCW '25", "ACM CHI Workshop '26", "ACM CHI '27 (Under Review)"] },
 ];
 
 test('the CV page stays reachable from the profile', async ({page}) => {
@@ -450,6 +450,8 @@ test('project cards are square single links that open detail pages', async ({pag
   const list=page.getByRole('region',{name:'Project list'});
   await expect(list.getByRole('article')).toHaveCount(projectPages.length);
   await expect(list.getByRole('heading')).toHaveText(projectPages.map(item=>item.title));
+  await expect(list.locator('.portfolio-status')).toHaveText(projectPages.map(item=>item.status));
+  await expect(list.locator('.portfolio-status').first()).toHaveCSS('color','rgb(217, 35, 43)');
   for (const item of projectPages) {
     const link=list.getByRole('link',{name:item.title,exact:true});
     const box=await link.locator('.theme-image').boundingBox();
@@ -472,6 +474,10 @@ test('project detail pages load directly, link their repository, and lead to the
     expect(response.ok()).toBe(true);
     await expect(page.getByRole('heading',{level:1})).toHaveText(item.title);
     await expect(page.getByRole('link',{name:'Code on GitHub',exact:true})).toHaveAttribute('href',item.repo);
+    await expect(page.locator('.portfolio-header .portfolio-status')).toHaveText(item.status);
+    await expect(page.locator('.portfolio-buttons a')).toHaveText(['Code on GitHub','Documentation']);
+    await expect(page.locator('.portfolio-buttons').getByText(/paper/i)).toHaveCount(0);
+    await expect(page.locator('.portfolio-detail a[href*="doi.org"]')).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',new RegExp(`/projects/${item.slug}/?$`));
     await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Projects',exact:true})).toHaveAttribute('aria-current','page');
     for (const heading of ['Overview','What I built','How it works','Design decisions','Try it and change it'])
